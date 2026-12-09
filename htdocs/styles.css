@@ -127,7 +127,40 @@
     border-radius: 6px;
     color: #354214;
     font-size: 0.88rem;
-    padding: 8px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.status-message.is-error {
+    background: #fff1f1;
+    border-color: #d66a70;
+    color: #7d1f25;
+}
+
+.status-message.is-loading {
+    background: #edf6fa;
+    border-color: #8eb7c8;
+}
+
+.status-refresh {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #8ea13f;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #59620a;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    flex: 0 0 30px;
+}
+
+.status-refresh:disabled {
+    cursor: wait;
+    opacity: 0.55;
 }
 
 .legend-panel {
@@ -354,6 +387,102 @@
 .rail-btn-alert {
     background: linear-gradient(180deg, #f3666a, #da2b31);
     border-color: #b42025;
+}
+
+.rail-btn-layers span,
+.rail-btn-panel span,
+.rail-btn-download span,
+.rail-btn-stale span {
+    display: block;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    position: relative;
+}
+
+.rail-btn-layers span::before,
+.rail-btn-layers span::after {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 8px;
+    left: 3px;
+    border: 2px solid currentColor;
+    transform: rotate(30deg) skewX(-30deg);
+}
+
+.rail-btn-layers span::before { top: 2px; }
+.rail-btn-layers span::after { top: 8px; }
+
+.rail-btn-panel span {
+    border: 2px solid currentColor;
+    border-radius: 2px;
+}
+
+.rail-btn-panel span::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 0;
+    bottom: 0;
+    border-left: 2px solid currentColor;
+}
+
+.rail-btn-download span {
+    border: 2px solid currentColor;
+    border-top: 0;
+    width: 16px;
+    height: 11px;
+    margin-top: 8px;
+}
+
+.rail-btn-download span::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: -11px;
+    width: 3px;
+    height: 12px;
+    background: currentColor;
+}
+
+.rail-btn-download span::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: -4px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.rail-btn-stale span {
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+.rail-btn-stale span::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 3px;
+    width: 2px;
+    height: 7px;
+    background: currentColor;
+}
+
+.rail-btn-stale span::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 9px;
+    width: 6px;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left center;
+    transform: rotate(20deg);
 }
 
 /* Tooltip styling */

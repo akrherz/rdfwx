@@ -247,12 +247,19 @@ function update_page(data) {
 
 function updateStatusMessage() {
     const statusElement = document.getElementById('status-message');
+    const statusContainer = statusElement && statusElement.parentElement;
     if (!statusElement) {
         return;
     }
     const now = new Date();
-    statusElement.textContent = `Last updated: ${now.toLocaleTimeString()}`;
-    statusElement.style.color = '#333'; // Reset color on successful update
+    statusElement.textContent = `Last updated: ${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    if (statusContainer) {
+        statusContainer.classList.remove('is-loading', 'is-error');
+    }
+    const refreshButton = document.getElementById('rail-refresh');
+    if (refreshButton) {
+        refreshButton.disabled = false;
+    }
 }
 
 function load_geojson() {
@@ -271,7 +278,14 @@ function load_geojson() {
             const statusElement = document.getElementById('status-message');
             if (statusElement) {
                 statusElement.textContent = `Failed to fetch data: ${error}`;
-                statusElement.style.color = '#900';
+                if (statusElement.parentElement) {
+                    statusElement.parentElement.classList.remove('is-loading');
+                    statusElement.parentElement.classList.add('is-error');
+                }
+            }
+            const refreshButton = document.getElementById('rail-refresh');
+            if (refreshButton) {
+                refreshButton.disabled = false;
             }
             
             // Update weather displays to show error state
@@ -1055,6 +1069,20 @@ function initToolbarUi() {
 }
 
 function initToolRailUi() {
+    const refreshBtn = document.getElementById('rail-refresh');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            refreshBtn.disabled = true;
+            setStatus('Refreshing station data...');
+            const statusContainer = refreshBtn.closest('.status-message');
+            if (statusContainer) {
+                statusContainer.classList.remove('is-error');
+                statusContainer.classList.add('is-loading');
+            }
+            load_geojson();
+        });
+    }
+
     const layerBtn = document.getElementById('rail-layers');
     if (layerBtn) {
         layerBtn.addEventListener('click', toggleBasemap);

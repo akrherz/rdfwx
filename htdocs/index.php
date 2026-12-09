@@ -52,7 +52,10 @@ $t->content = <<<EOM
                 <div class="weather-item" id="wind">Wind Speed: Loading...</div>
             </div>
 
-            <div id="status-message" class="status-message">Fetching data...</div>
+            <div class="status-message is-loading">
+                <span id="status-message" aria-live="polite">Fetching data...</span>
+                <button id="rail-refresh" class="status-refresh" type="button" title="Refresh station data" aria-label="Refresh station data">&#8635;</button>
+            </div>
 
             <section class="legend-panel">
                 <h3>Temperature Legend</h3>
@@ -96,10 +99,10 @@ $t->content = <<<EOM
             <div id="map" class="map-container"></div>
 
             <div class="tool-rail" aria-label="Map quick tools">
-                <button id="rail-layers" class="rail-btn" type="button" title="Toggle basemap" aria-label="Toggle basemap">L</button>
-                <button id="rail-panel-toggle" class="rail-btn" type="button" title="Toggle observation panel" aria-label="Toggle observation panel">S</button>
-                <button id="rail-download" class="rail-btn" type="button" title="Download latest data" aria-label="Download latest data">D</button>
-                <button id="rail-stale-toggle" class="rail-btn rail-btn-alert" type="button" title="Toggle stale stations" aria-label="Toggle stale stations">!</button>
+                <button id="rail-layers" class="rail-btn rail-btn-layers" type="button" title="Toggle basemap" aria-label="Toggle basemap"><span aria-hidden="true"></span></button>
+                <button id="rail-panel-toggle" class="rail-btn rail-btn-panel" type="button" title="Toggle observation panel" aria-label="Toggle observation panel"><span aria-hidden="true"></span></button>
+                <button id="rail-download" class="rail-btn rail-btn-download" type="button" title="Download latest data" aria-label="Download latest data"><span aria-hidden="true"></span></button>
+                <button id="rail-stale-toggle" class="rail-btn rail-btn-alert rail-btn-stale" type="button" title="Toggle stale stations" aria-label="Toggle stale stations"><span aria-hidden="true"></span></button>
             </div>
 
             <div id="nws-forecast-row" class="forecast-row" aria-live="polite"></div>
@@ -108,11 +111,11 @@ $t->content = <<<EOM
 EOM;
 $t->headextra = <<<EOM
 <link rel="stylesheet" href="/vendor/openlayers/{$OL}/ol.css">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 EOM;
 $t->jsextra = <<<EOM
 <script src="/vendor/openlayers/{$OL}/ol.js"></script>
-<script src="index.js?v=4"></script>
+<script src="index.js?v=5"></script>
 EOM;
 
 $t->render('full.phtml');
