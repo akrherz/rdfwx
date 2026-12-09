@@ -10,6 +10,7 @@ let currentUnits = 'f';
 let baseTileLayer = null;
 let baseLayerMode = 'osm';
 let showRecentOnly = true;
+let pendingGeoJsonLoads = 0;
 
 const VARIABLE_META = {
     tmpf: { title: 'Air Temperature', legendTitle: 'Temperature Legend' },
@@ -245,17 +246,35 @@ function update_page(data) {
     }
 }
 
-function updateStatusMessage() {
-    const statusElement = document.getElementById('status-message');
-    if (!statusElement) {
+function finishGeoJsonLoad(success, errorMessage = '') {
+    pendingGeoJsonLoads = Math.max(0, pendingGeoJsonLoads - 1);
+    if (pendingGeoJsonLoads > 0) {
         return;
     }
-    const now = new Date();
-    statusElement.textContent = `Last updated: ${now.toLocaleTimeString()}`;
-    statusElement.style.color = '#333'; // Reset color on successful update
+
+    const statusElement = document.getElementById('status-message');
+    const statusContainer = statusElement && statusElement.parentElement;
+    if (statusElement) {
+        if (success) {
+            const now = new Date();
+            statusElement.textContent = `Last updated: ${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+        } else {
+            statusElement.textContent = `Failed to fetch data: ${errorMessage}`;
+        }
+    }
+    if (statusContainer) {
+        statusContainer.classList.remove('is-loading');
+        statusContainer.classList.toggle('is-error', !success);
+    }
+
+    const refreshButton = document.getElementById('rail-refresh');
+    if (refreshButton) {
+        refreshButton.disabled = false;
+    }
 }
 
 function load_geojson() {
+    pendingGeoJsonLoads += 1;
     $.ajax({
         url: GEOJSON_URI,
         type: "GET",
@@ -265,15 +284,11 @@ function load_geojson() {
             latestGeoJSON = data;
             update_page(data);
             update_map(data);
-            updateStatusMessage(); // Update the status message on successful fetch
+            finishGeoJsonLoad(true);
         },
         error: (xhr, status, error) => {
-            const statusElement = document.getElementById('status-message');
-            if (statusElement) {
-                statusElement.textContent = `Failed to fetch data: ${error}`;
-                statusElement.style.color = '#900';
-            }
-            
+            finishGeoJsonLoad(false, error);
+
             // Update weather displays to show error state
             $("#airtemp").text("Air Temp: Error");
             $("#rain").text("Rainfall: Error");
@@ -1055,6 +1070,20 @@ function initToolbarUi() {
 }
 
 function initToolRailUi() {
+    const refreshBtn = document.getElementById('rail-refresh');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            refreshBtn.disabled = true;
+            setStatus('Refreshing station data...');
+            const statusContainer = refreshBtn.closest('.status-message');
+            if (statusContainer) {
+                statusContainer.classList.remove('is-error');
+                statusContainer.classList.add('is-loading');
+            }
+            load_geojson();
+        });
+    }
+
     const layerBtn = document.getElementById('rail-layers');
     if (layerBtn) {
         layerBtn.addEventListener('click', toggleBasemap);
